@@ -41,9 +41,19 @@ PLACEHOLDER = "your-instance.example.com"
 QUIET_POLL_SECONDS = 5.0
 
 # The interview still has to end sometime, or a script that genuinely is stuck
-# hangs the suite instead of failing it. Set well above any honest run so that
-# only a real hang reaches it.
-RUN_CEILING_SECONDS = 180.0
+# hangs the suite instead of failing it. This is a wall clock over the whole
+# exchange, so a loaded runner spends it doing nothing wrong: the gate that
+# failed on 2026-11-25 spent 28 minutes on the suite and setup.sh had printed
+# every line it has when the old 180s lapsed, while the same commit cleared the
+# suite in 18 minutes on a quiet runner. Only a real hang should reach this, so
+# the budget has to clear the slowest honest run by a wide margin.
+RUN_CEILING_SECONDS = 600.0
+
+# How long to let the process land after the ceiling expires before calling it
+# stuck. The loop only asks whether the script is alive when a whole quiet
+# interval passes, so the ceiling can fire in the instant between the script's
+# last byte and its exit.
+EXIT_GRACE_SECONDS = 5.0
 
 # settings.py reads these with env.bool and env.int, and both raise on an empty
 # string rather than falling back to the default. A rewrite that uncommented
@@ -138,16 +148,27 @@ def _run_tty(sandbox, answers):
     tail = ""
     chunks = []
     deadline = time.monotonic() + RUN_CEILING_SECONDS
+    grace_left = EXIT_GRACE_SECONDS
     while True:
         left = deadline - time.monotonic()
         if left <= 0:
-            break
+            if proc.poll() is not None or grace_left <= 0:
+                break
+            # The clock expired with the script still alive, which is not the
+            # same as it being stuck. The quiet branch below is the only other
+            # place the process is asked whether it is alive, so the ceiling can
+            # land in the instant between the script's last byte and its exit.
+            # Grant the grace once and keep reading through it, so whatever the
+            # script writes on the way out still reaches the caller.
+            deadline = time.monotonic() + grace_left
+            grace_left = 0.0
+            continue
         ready, _, _ = select.select([master], [], [], min(QUIET_POLL_SECONDS, left))
         if not ready:
             # An empty interval says the script printed nothing, which is not the
             # same as it being stuck: a loaded runner can hold it quiet for
             # seconds. Only the process ending, or the whole run outliving its
-            # ceiling, is allowed to end the exchange.
+            # ceiling and its grace, is allowed to end the exchange.
             if proc.poll() is not None:
                 break
             continue
@@ -161,13 +182,16 @@ def _run_tty(sandbox, answers):
         tail = (tail + chunks[-1])[-64:]
         if queue and tail.endswith(": "):
             os.write(master, (queue.pop(0) + "\n").encode())
+
     os.close(master)
     if proc.poll() is None:
         proc.kill()
         proc.wait()
         pytest.fail(
-            f"setup.sh was still running after {RUN_CEILING_SECONDS:.0f}s, "
-            f"with {len(queue)} answer(s) unused. Output so far:\n{''.join(chunks)}"
+            f"setup.sh was still running "
+            f"{RUN_CEILING_SECONDS + EXIT_GRACE_SECONDS:.0f}s after its ceiling, "
+            f"with {len(queue)} answer(s) unused. Output so far:\n"
+            f"{''.join(chunks)}"
         )
     return proc.returncode, "".join(chunks)
 
@@ -583,6 +607,33 @@ def test_a_script_that_goes_quiet_is_not_reported_as_stuck(tmp_path):
 
     assert code == 0
     assert "Port" in out
+
+
+def test_a_script_that_lands_just_after_its_ceiling_is_not_called_stuck(
+    tmp_path, monkeypatch
+):
+    """An expired ceiling is not the same verdict as a hung script.
+
+    The ceiling is a wall clock over the whole exchange, so a loaded runner can
+    reach it while the script is between its last byte and its exit. That is what
+    made a green install read as a broken one on 2026-11-25, so the ceiling gets
+    one short grace. This pins both halves of that: the run passes, and what the
+    script wrote after the clock expired still reaches the caller, because the
+    grace keeps reading rather than blocking on the process.
+    """
+    monkeypatch.setattr(sys.modules[__name__], "RUN_CEILING_SECONDS", 1.0)
+    (tmp_path / "setup.sh").write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "Domain [films.example.com]: "\n'
+        "IFS= read -r domain\n"
+        "sleep 2\n"
+        'printf "Written: %s\\n" "$domain"\n'
+    )
+
+    code, out = _run_tty(tmp_path, ["films.example.com"])
+
+    assert code == 0
+    assert "Written: films.example.com" in out
 
 
 def test_a_script_that_really_is_stuck_still_fails(tmp_path, monkeypatch):
