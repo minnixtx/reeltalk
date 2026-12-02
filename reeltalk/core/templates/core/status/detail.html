@@ -228,14 +228,26 @@
       — its door is the inline editor on its own row, and the two doors are
       disjoint because a reply is not a review type.
       {% endcomment %}
-      {% if review_editable %}
-        <a class="review-edit-link" href="{% url 'film' status.film.id %}?edit-review=1">Edit</a>
-      {% endif %}
-      {% if deletable %}
-        <form method="post" action="{% url 'status-delete' status.id %}" class="inline status-delete">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger cinema-button">Delete</button>
-        </form>
+      {% comment %}
+      The owner's pass of 2026-12-02 gave both controls the row's icon-plus-label
+      voice (``new-buttons.png``): the glyph beside a sentence-case label in the
+      same ink, and a thin rule on the group's left edge separating the author's
+      pair from the reader's controls. The wrapper carries that rule, so it
+      renders only when at least one of the two does — a divider with nothing on
+      one side of it is a stray line.
+      {% endcomment %}
+      {% if review_editable or deletable %}
+        <span class="author-controls">
+          {% if review_editable %}
+            <a class="review-edit-link" href="{% url 'film' status.film.id %}?edit-review=1"><span class="ctl-icon ctl-icon-edit" aria-hidden="true"></span>Edit</a>
+          {% endif %}
+          {% if deletable %}
+            <form method="post" action="{% url 'status-delete' status.id %}" class="inline status-delete">
+              {% csrf_token %}
+              <button type="submit" class="delete-submit"><span class="ctl-icon ctl-icon-delete" aria-hidden="true"></span>Delete</button>
+            </form>
+          {% endif %}
+        </span>
       {% endif %}
     </div>
   {% endif %}

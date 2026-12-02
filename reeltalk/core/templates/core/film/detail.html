@@ -78,7 +78,7 @@
             {% if user.is_authenticated and review.user_id == user.id %}
               <form method="post" action="{% url 'status-delete' review.id %}" class="inline review-delete">
                 {% csrf_token %}
-                <button type="submit" class="btn cinema-button">Delete</button>
+                <button type="submit" class="delete-submit"><span class="ctl-icon ctl-icon-delete" aria-hidden="true"></span>Delete</button>
               </form>
             {% endif %}
           </div>

@@ -67,12 +67,12 @@ by document order, not by construction.
     {% if reply.editable or reply.deletable %}
       <span class="row-controls">
         {% if reply.editable and not reply.editing %}
-          <a class="reply-edit-link" href="?edit={{ reply.id }}">Edit</a>
+          <a class="reply-edit-link" href="?edit={{ reply.id }}"><span class="ctl-icon ctl-icon-edit" aria-hidden="true"></span>Edit</a>
         {% endif %}
         {% if reply.deletable %}
           <form method="post" action="{% url 'status-delete' reply.id %}" class="inline review-delete">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger cinema-button">Delete</button>
+            <button type="submit" class="delete-submit"><span class="ctl-icon ctl-icon-delete" aria-hidden="true"></span>Delete</button>
           </form>
         {% endif %}
       </span>

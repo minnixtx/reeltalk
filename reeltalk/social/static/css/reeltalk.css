@@ -22,6 +22,9 @@
   --red-dark:   #721713;  /* dark red — deep fills, shadows */
   --red-brick:  #892a22;  /* the resting red control fill — sampled from the owner's
                              button-color.png reference (2026-11-16) at its mode */
+  --coral:      #d08177;  /* the link red muted toward coral — the ink of the author's
+                             delete control on the post page (owner's reeltalk-delete.svg
+                             stroke, matched by its label, mockup 2026-12-02) */
   --amber:   #e0a52b;  /* amber accent + focus */
   --mustard: #c79836;  /* mustard */
   --teal:    #43868a;  /* teal tertiary */
@@ -1468,32 +1471,108 @@ ul.errorlist {
   gap: 0.5rem;
 }
 
-/* The "Edit" on your own reply, in the quiet voice the list page's "Edit list"
-   has always used: an offer to go edit something, not a command. No colour here
-   on purpose. ``a[href]`` paints every real link the link red (owner ruling,
-   2026-11-22) at a specificity a single class cannot beat, so a colour on this
-   rule would be a declaration that never wins and a reader the sheet lies to —
-   which is also why the older ``.list-edit-link`` rule below renders red despite
-   what it says. The size, tracking and caps are this control's own, and the
-   no-underline is what keeps a metadata row from turning into a hedge of rules:
-   that one the author sheet does win over the browser default.
+/* The author's own Edit and Delete, one voice wherever they appear: the post
+   page's action row, a reply row in a thread, and your own review row on the
+   film page (owner pass, 2026-12-02, mockup new-buttons.png). Each is the
+   owner's glyph beside a sentence-case label in the same ink — cream for the
+   pencil, coral for the bin. The edit file is the owner's reeltalk-edit.svg
+   with its stroke moved to the site's own --cream, and the delete file is
+   their reeltalk-delete.svg byte for byte; each label below repeats its
+   icon's ink, which is what makes the two hexes here load-bearing as a pair.
 
-   ``.review-edit-link`` is the same control on the post page's action row
-   (author edit/delete arc I3, ruling 1) — same offer, so same voice, one rule
-   rather than two that can drift. */
-.reply-edit-link,
-.review-edit-link {
-  font-family: var(--ui);
-  font-size: 0.82rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+   The glyphs ride as artwork the way every icon in the post page's row does —
+   a background image on a fixed box — except beside the label instead of
+   alone. */
+.ctl-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: center / contain no-repeat;
+}
+
+.ctl-icon-edit {
+  background-image: url("../images/edit-icon.svg");
+}
+
+.ctl-icon-delete {
+  background-image: url("../images/delete-icon.svg");
+}
+
+/* Cream ink, and the selector carries the element to tie with `a[href]`
+   (0,1,1), which paints every real link the link red (owner ruling,
+   2026-11-22) — this rule sits later in the sheet, so the tie is the win. The
+   label is the body face at a bold weight in sentence case, per the mockup;
+   nothing re-declares a hover colour on purpose — this control's cream
+   outspecs the old quiet-voice hover, so it holds its ink under the cursor
+   the way the row's icons do, and answers the pointer with the glyph lift
+   below. */
+a.review-edit-link,
+a.reply-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cream);
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-transform: none;
+  letter-spacing: normal;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.reply-edit-link:hover,
-.review-edit-link:hover {
-  color: var(--accent);
+/* The delete stays a submit — it is a POST — but it sheds the red plate. The
+   resets climb the same ladder the row's icon buttons do: `form.inline
+   button` (0,1,2) strips the fill and pins the voice for every inline form on
+   the site, and `form.inline button:hover` (0,2,2) would move the label to
+   the accent red under the cursor, so the base and hover rules here carry
+   their weight to outspecify that family and hold the coral.
+
+   The forms become flex containers themselves. As inline boxes they laid the
+   button out on a text baseline, and the strut under that baseline made the
+   form 32.8px tall around a 26px button; centering the group then rode the
+   whole Delete pair 3.4px above the Edit pair (measured live, and the owner
+   caught it in a 300% screenshot the same day). A flex form wraps the button
+   exactly, so both pairs center on one line. */
+.inline.status-delete,
+.inline.review-delete {
+  display: flex;
+}
+
+.inline button.delete-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  color: var(--coral);
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inline button.delete-submit:hover {
+  background: none;
+  color: var(--coral);
+  box-shadow: none;
+  filter: none;
+}
+
+/* The row's hover language, kept: the glyph lifts on the pointer and the row
+   itself never moves — transform is paint-only. */
+.review-edit-link:hover .ctl-icon-edit,
+.reply-edit-link:hover .ctl-icon-edit,
+button.delete-submit:hover .ctl-icon-delete {
+  transform: scale(1.08);
 }
 
 /* The notifications ledger (M3, owner ruling D6). An unseen row is one newer
@@ -4311,8 +4390,24 @@ main.status-page { --poster-w: 17.5rem; --poster-gap: 2rem; }
    flush-right version of it that a list row needs dropped. */
 .status-post .row-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.5rem;
   margin-top: 1.25rem;
+}
+
+/* The author's own Edit and Delete on this page's action row wear the shared
+   icon-plus-label voice (the ctl-icon block earlier in this sheet). What is
+   this page's own is the seam: a thin rule on the pair's left edge separates
+   the author's controls from the reader's. The rule is the page's own --line
+   brown (measured off the mockup at #694e3b) and it rides on the wrapper,
+   which the template renders only when at least one of the two controls does,
+   so the line can never stand beside an empty half. */
+.status-post .author-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
 }
 
 .status-replies {
