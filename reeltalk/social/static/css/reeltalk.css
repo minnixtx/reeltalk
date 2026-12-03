@@ -4496,9 +4496,12 @@ main.status-page { --poster-w: 17.5rem; --poster-gap: 2rem; }
   height: 27px;
   display: grid;
   place-items: center;
-  background: #4b3b2c;
-  border: 1px solid var(--cream);
-  color: #f3e3c7;
+  /* Owner ruling 2026-12-02: the same flat brick disc as the getting-started
+     step numbers (.step-num), ring and all. The disc keeps the rail's own
+     diameter so the row rhythm does not move; only the paint changed. */
+  background: var(--red-brick);
+  border: none;
+  color: var(--cream);
   font-family: var(--ui);
   font-weight: 700;
   font-size: 0.85rem;
