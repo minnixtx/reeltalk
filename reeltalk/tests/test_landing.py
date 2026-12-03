@@ -1,8 +1,9 @@
 """Landing + about page tests (M1 increment 7, §3.7 v0.1).
 
 The anonymous home is the landing: instance name/description from site
-settings plus a signup CTA. /about/ carries the instance info (name,
-domain, software, version); every page links to it from the footer.
+settings. Entry points live in the header corner alone, not in the landing
+intro. /about/ carries the instance info (name, domain, software, version);
+every page links to it from the footer.
 """
 
 import pytest
@@ -40,6 +41,26 @@ def test_landing_shows_instance_name_and_description(client, admin):
     assert "<h1>My Film Club</h1>" in body
     assert "A corner of the fed for frame-by-frame people." in body
     assert 'href="/signup/"' in body
+
+
+@pytest.mark.django_db
+def test_landing_intro_carries_no_entry_points(client, admin):
+    # Owner ruling 2026-12-02: "Sign up to get started, or log in" was cut from
+    # the landing intro because the header corner already offers both on every
+    # page a stranger reaches. The intro is the instance's name and its two
+    # lines of prose and nothing else; the header keeps the doors open.
+    open_signup()
+    body = client.get("/").content.decode()
+    intro = body.split('<div class="landing">')[1].split("</div>")[0]
+
+    assert "Sign up" not in intro
+    assert "Log in" not in intro
+    assert 'href="/signup/"' not in intro
+    assert 'href="/login/"' not in intro
+
+    # Removal closed no door: both routes are still on the page.
+    assert 'href="/signup/"' in body
+    assert 'href="/login/"' in body
 
 
 @pytest.mark.django_db
