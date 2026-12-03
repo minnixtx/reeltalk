@@ -17,8 +17,11 @@ differently per page. Pinned here:
 * the header block byte-identical to the profile's for every viewer class -
   anonymous, self, visitor, follower - which is the whole promise of sharing
   one partial and one context builder;
-* the controls each viewer is owed on the two pages that previously showed
-  none: Edit on one's own, Follow on a stranger's, nothing when signed out.
+* the controls each viewer is owed: Follow, Block and Report on somebody
+  else's page, and nothing on one's own. The Edit profile button that used to
+  sit there is gone from all three of your own pages (owner ruling,
+  2026-12-02); the nav row Profile / Settings is the route, on the sidebar and
+  on the phone bar's More sheet alike.
 
 The shelf tabs (All films / Watchlist / Watched) and the self-only My Lists /
 Saved Lists row are pinned in their own files; the shelf row sits below the
@@ -243,11 +246,18 @@ def test_the_header_matches_the_profile_for_every_viewer(alice, bob):
 
 
 @pytest.mark.django_db
-def test_self_sees_edit_profile_and_no_follow(alice):
+def test_self_sees_no_edit_and_no_follow(alice):
+    """Owner ruling 2026-12-02: your own pages carry no Edit profile button.
+
+    The nav already carries the destination on every surface (the sidebar's
+    Profile / Settings row, the same row in the phone bar's More sheet), so the
+    head repeated a row already on screen -- and, being one shared partial, it
+    repeated it on the profile, films and lists pages at once.
+    """
     login = _login("alice")
-    for path in OTHER_PAGES:
+    for path in ("/user/alice/", *OTHER_PAGES):
         body = _body(login.get(path))
-        assert "Edit profile" in body
+        assert "Edit profile" not in body
         assert ">Follow</button>" not in body
 
 
