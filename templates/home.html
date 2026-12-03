@@ -25,22 +25,20 @@ from the footer partial's direction.
     {% else %}
       {% comment %}
       N6: a stranger now has a feed of their own (Local), so the instance intro
-      became the head of that feed instead of a substitute for one. The name,
-      the description paragraph and the signup link all keep their exact markup
-      — test_landing.py pins each of them, and the signup CTA still follows the
-      instance policy rather than dangling (R76: closed hides it, it is not
-      redirected).
+      became the head of that feed instead of a substitute for one. The name and
+      the description paragraph keep their exact markup — test_landing.py pins
+      each of them.
+
+      Owner ruling 2026-12-02: the landing carries no entry points of its own.
+      Sign up and Log in already sit in the header corner, which is on every page
+      a stranger reaches, and that corner already follows the instance policy
+      (R76: invite-only hides Sign up rather than dangling it). The paragraph
+      here only said the same thing a second time, one screen lower.
       {% endcomment %}
       <div class="landing">
         <h1>{{ site.name }}</h1>
         {% if site.description %}<p class="landing-desc">{{ site.description }}</p>{% endif %}
         <p>A federated home for tracking, reviewing, and discovering films.</p>
-        {% if signup_open %}
-        <p><a class="btn cinema-button cinema-button--primary" href="{% url 'signup' %}">Sign up</a> to get started, or <a href="{% url 'login' %}">log in</a>.</p>
-        {% else %}
-        {# Invite-only: the signup CTA is gone, not redirected. #}
-        <p><a href="{% url 'login' %}">Log in</a> if you have an account.</p>
-        {% endif %}
       </div>
     {% endif %}
     {% comment %}
