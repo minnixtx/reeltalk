@@ -1,7 +1,7 @@
 {% comment %}
 The shared profile header (new-chrome pass): avatar, name, handle, follower
-counts, and the controls the viewer is owed - Edit on one's own page,
-Follow/Block/Report on someone else's, nothing for an anonymous visitor.
+counts, and the controls the viewer is owed - Follow/Block/Report on someone
+else's page, nothing on one's own and nothing for an anonymous visitor.
 Included by the profile, the films page, and the lists page, so the header
 cannot answer differently per surface; the view supplies it all through
 ``_profile_head_context``. The bio rides along: it is part of who the page
@@ -27,10 +27,15 @@ says you are looking at, on every tab.
       <span class="profile-count">{{ following_count }} Following</span>
     </p>
   </div>
+  {% comment %}
+  Owner ruling 2026-12-02: one's own page offers no control here. Editing the
+  profile is reached from the nav on every surface -- the sidebar's Profile /
+  Settings row on desktop, the same row in the More sheet on the phone bar --
+  so the button this block carried repeated a row already on screen, and because
+  the head is shared it repeated it on three pages at once.
+  {% endcomment %}
+  {% if user.is_authenticated and not is_self %}
   <div class="profile-actions">
-    {% if is_self %}
-      <a class="btn cinema-button" href="{% url 'profile-edit' %}">Edit profile</a>
-    {% elif user.is_authenticated %}
       {% if is_following %}
         <form method="post" action="{% url 'user-unfollow' profile_user.localname %}" class="inline">
           {% csrf_token %}
@@ -68,8 +73,8 @@ says you are looking at, on every tab.
       {% elif already_reported %}
         <span class="muted report-filed-note">You have already reported this member.</span>
       {% endif %}
-    {% endif %}
   </div>
+  {% endif %}
 </header>
 
 {% if profile_user.summary %}
